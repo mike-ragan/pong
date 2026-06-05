@@ -1,0 +1,9 @@
+services:
+  godot-export:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../game:/project
+      - ../builds:/builds
+    command: godot --headless --export-release "Windows Desktop" /builds/pong-windows.exe

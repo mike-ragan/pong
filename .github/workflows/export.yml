@@ -1,0 +1,44 @@
+name: Export Game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  export-windows:
+    runs-on: ubuntu-latest
+    container:
+      image: ubuntu:22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y wget unzip ca-certificates
+
+      - name: Setup Godot
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3.stable_linux.x86_64.zip
+          unzip Godot_v4.6.3.stable_linux.x86_64.zip
+          mv Godot_v4.6.3.stable_linux.x86_64 /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+
+      - name: Setup export templates
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3.stable_export_templates.tpz
+          mkdir -p /root/.local/share/godot/export_templates/4.6.3.stable
+          unzip Godot_v4.6.3.stable_export_templates.tpz -d /tmp/templates
+          mv /tmp/templates/templates/* /root/.local/share/godot/export_templates/4.6.3.stable/
+
+      - name: Export Windows build
+        run: |
+          mkdir -p builds
+          godot --headless --path game --export-release "Windows Desktop" ../builds/pong-windows.exe
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pong-windows
+          path: builds/
